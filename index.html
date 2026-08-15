@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#050508">
+<title>IRON 100 // BEAST PROTOCOL</title>
+
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          neon: '#ccff00',
+          cyberred: '#ff0055',
+          darkbg: '#06070a',
+          ironcard: '#0d1117',
+          ironborder: '#1e293b'
+        }
+      }
+    }
+  }
+</script>
+
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  * {
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Impact", sans-serif;
+    background-color: #06070a;
+    color: #f8fafc;
+    padding-bottom: 90px;
+  }
+  .neon-glow {
+    text-shadow: 0 0 14px rgba(204, 255, 0, 0.45);
+  }
+  .neon-border-glow {
+    box-shadow: 0 0 15px rgba(204, 255, 0, 0.2), inset 0 0 10px rgba(204, 255, 0, 0.05);
+  }
+  .red-border-glow {
+    box-shadow: 0 0 15px rgba(255, 0, 85, 0.25);
+  }
+  .beast-card {
+    background: linear-gradient(145deg, #0e121a 0%, #080a0f 100%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .active-tab {
+    color: #ccff00 !important;
+  }
+  .active-tab svg {
+    stroke: #ccff00 !important;
+    filter: drop-shadow(0 0 6px #ccff00);
+  }
+  input, select, textarea {
+    user-select: text;
+  }
+  ::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body class="min-h-screen selection:bg-neon selection:text-black">
+
+  <!-- TOP STATUS / BEAST HEADER -->
+  <header class="sticky top-0 z-40 bg-[#06070a]/95 backdrop-blur-lg px-4 py-3 border-b border-slate-800 flex justify-between items-center">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-neon/10 border border-neon/40 flex items-center justify-center text-neon font-black text-sm">
+        ⚡
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <h1 class="text-base font-black tracking-widest text-white uppercase font-mono">IRON RECOMP 100</h1>
+          <span class="text-[9px] px-1.5 py-0.5 rounded bg-neon text-black font-black uppercase tracking-tighter">BEAST</span>
+        </div>
+        <p class="text-[10px] text-slate-400 font-mono tracking-tight">80KG &bull; 2,000 KCAL &bull; 125G PROTEIN</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="playBeastBuzzer(); exportData()" class="p-2 rounded-xl bg-slate-900 text-slate-300 active:scale-95 transition-all text-xs flex items-center gap-1 border border-slate-800 hover:border-neon">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-neon"></i>
+        <span class="text-[10px] font-mono font-bold">BACKUP</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SAVAGE MOTIVATIONAL QUOTE BANNER (ROTATING) -->
+  <div class="max-w-md mx-auto px-4 pt-3">
+    <div class="p-3 rounded-xl bg-gradient-to-r from-red-950/40 via-slate-900 to-slate-900 border border-red-500/30 flex items-center gap-3">
+      <div class="p-2 rounded-lg bg-red-500/20 text-red-400 shrink-0">
+        <i data-lucide="flame" class="w-4 h-4 text-red-500 animate-bounce"></i>
+      </div>
+      <div class="overflow-hidden">
+        <p id="motivational-quote" class="text-xs font-black text-slate-100 tracking-wide uppercase italic">
+          "DISCIPLINE WEIGHS OUNCES. REGRET WEIGHS TONS."
+        </p>
+        <p class="text-[9px] text-red-400/80 font-mono mt-0.5 tracking-wider uppercase font-bold">&mdash; NO EXCUSES PROTOCOL</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="max-w-md mx-auto px-4 pt-3">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-content space-y-3.5">
+      
+      <!-- HERO BEAST CARD -->
+      <div class="beast-card rounded-2xl p-4 relative overflow-hidden neon-border-glow border border-neon/30">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-widest text-neon font-mono">WAR LOG &bull; PROGRESSION</span>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="dash-current-day" class="text-4xl font-black text-white tracking-tighter">DAY 1</span>
+              <span class="text-slate-400 text-xs font-mono">/ 100 DAYS</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <span id="dash-phase-badge" class="inline-block text-[10px] px-2.5 py-1 rounded-full bg-neon/15 text-neon font-black font-mono border border-neon/40 uppercase">
+              PHASE 1: FOUNDATION
+            </span>
+          </div>
+        </div>
+        
+        <!-- Progress bar -->
+        <div class="w-full bg-slate-950 h-3 rounded-full mt-2 p-0.5 border border-slate-800">
+          <div id="dash-progress-bar" class="bg-gradient-to-r from-neon via-emerald-400 to-cyan-400 h-full rounded-full w-[1%] transition-all duration-500"></div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex justify-between items-center text-[10px] font-mono text-slate-400">
+          <span>TARGET FAT LOSS: <strong class="text-white">~5–7 KG</strong></span>
+          <span>DISCIPLINE: <strong id="dash-status-text" class="text-neon">LOCKED IN</strong></span>
+        </div>
+      </div>
+
+      <!-- GYM RAT KPI GRID -->
+      <div class="grid grid-cols-2 gap-2.5">
+        
+        <!-- Consistency -->
+        <div class="beast-card rounded-2xl p-3.5 border border-slate-800 hover:border-slate-700">
+          <div class="flex items-center justify-between text-slate-400 mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider">CONSISTENCY</span>
+            <i data-lucide="zap" class="w-4 h-4 text-neon"></i>
+          </div>
+          <p id="dash-consistency" class="text-3xl font-black text-white">0%</p>
+          <div class="flex items-center gap-1 mt-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-neon"></span>
+            <p class="text-[9px] font-mono text-slate-400">Goal: 100% Savage</p>
+          </div>
+        </div>
+
+        <!-- Workouts Crushed -->
+        <div class="beast-card rounded-2xl p-3.5 border border-slate-800 hover:border-slate-700">
+          <div class="flex items-center justify-between text-slate-400 mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider">SESSIONS CRUSHED</span>
+            <i data-lucide="dumbbell" class="w-4 h-4 text-cyan-400"></i>
+          </div>
+          <p id="dash-workouts" class="text-3xl font-black text-white">0</p>
+          <div class="flex items-center gap-1 mt-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+            <p class="text-[9px] font-mono text-slate-400">PPL Hypertrophy</p>
+          </div>
+        </div>
+
+        <!-- Step Engine -->
+        <div class="beast-card rounded-2xl p-3.5 border border-slate-800 hover:border-slate-700">
+          <div class="flex items-center justify-between text-slate-400 mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider">FAT BURN STEPS</span>
+            <i data-lucide="footprints" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <p id="dash-steps" class="text-2xl font-black text-white">0</p>
+          <div class="flex items-center gap-1 mt-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <p class="text-[9px] font-mono text-slate-400">Goal: 8k–10k Steps</p>
+          </div>
+        </div>
+
+        <!-- Scale Armor -->
+        <div class="beast-card rounded-2xl p-3.5 border border-slate-800 hover:border-slate-700">
+          <div class="flex items-center justify-between text-slate-400 mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider">BODY WEIGHT</span>
+            <i data-lucide="scale" class="w-4 h-4 text-fuchsia-400"></i>
+          </div>
+          <p id="dash-weight" class="text-2xl font-black text-white">80.0 <span class="text-xs font-mono font-normal text-slate-400">KG</span></p>
+          <div class="flex items-center gap-1 mt-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-fuchsia-400"></span>
+            <p class="text-[9px] font-mono text-slate-400">Baseline: 80.0 kg</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ANALYTICS CHART -->
+      <div class="beast-card rounded-2xl p-4 border border-slate-800">
+        <div class="flex justify-between items-center mb-2.5">
+          <h3 class="text-xs font-black text-slate-200 uppercase tracking-widest flex items-center gap-1.5 font-mono">
+            <i data-lucide="trending-up" class="w-3.5 h-3.5 text-neon"></i>
+            <span>WAR INTENSITY (LAST 7 DAYS)</span>
+          </h3>
+          <span class="text-[9px] font-mono text-neon font-bold">100% MAX</span>
+        </div>
+        <div class="h-36">
+          <canvas id="consistencyChart"></canvas>
+        </div>
+      </div>
+
+      <!-- QUICK ACTION BUTTON -->
+      <button onclick="switchTab('checkin'); playClickSound();" class="w-full py-4 px-4 rounded-xl bg-neon font-black text-black text-sm tracking-wider uppercase shadow-lg shadow-neon/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+        <i data-lucide="flame" class="w-5 h-5 fill-black"></i>
+        <span>RECORD TODAY'S BATTLE</span>
+      </button>
+
+      <!-- REST TIMER TOOL (FOR GYM RAT LIFT SESSIONS) -->
+      <div class="beast-card rounded-2xl p-3.5 border border-slate-800 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="timer" class="w-4 h-4 text-cyan-400"></i>
+            <span class="text-xs font-black uppercase text-white font-mono">HEAVY SET REST TIMER</span>
+          </div>
+          <p id="timer-display" class="text-2xl font-black text-cyan-400 font-mono mt-0.5">02:00</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="startTimer(90)" class="px-3 py-2 rounded-lg bg-slate-900 text-slate-300 font-mono text-[10px] font-bold border border-slate-700 active:bg-cyan-500 active:text-black">
+            90s
+          </button>
+          <button onclick="startTimer(120)" class="px-3 py-2 rounded-lg bg-slate-900 text-slate-300 font-mono text-[10px] font-bold border border-slate-700 active:bg-cyan-500 active:text-black">
+            120s
+          </button>
+          <button onclick="resetTimer()" class="px-2 py-2 rounded-lg bg-red-950/60 text-red-400 font-mono text-[10px] font-bold border border-red-800/50">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==================== TAB 2: DAILY CHECK-IN ==================== -->
+    <section id="tab-checkin" class="tab-content space-y-3.5 hidden">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-base font-black text-white tracking-wide uppercase font-mono">DAILY PROTOCOL LOG</h2>
+          <p class="text-[10px] text-slate-400 font-mono">HIT 5/5 RULES FOR 100% BEAST RATING</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800">
+          <span class="text-[10px] font-mono text-neon font-bold">DAY</span>
+          <select id="input-day" onchange="loadDayData()" class="bg-transparent text-white font-black text-sm outline-none font-mono">
+            <!-- Populated via JS -->
+          </select>
+        </div>
+      </div>
+
+      <!-- Workout Split Today Reminder -->
+      <div class="beast-card p-3 rounded-xl border-l-4 border-neon flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 rounded-lg bg-neon/10 text-neon">
+            <i data-lucide="swords" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <p class="text-[9px] text-slate-400 font-mono uppercase font-bold">TODAY'S MISSION</p>
+            <p id="checkin-workout-title" class="text-xs font-black text-white font-mono uppercase">PUSH A (CHEST & DELTS)</p>
+          </div>
+        </div>
+        <button onclick="switchTab('workout'); playClickSound();" class="text-[11px] text-neon font-mono font-bold uppercase underline">DETAILS</button>
+      </div>
+
+      <!-- FORM -->
+      <form id="dailyForm" onsubmit="saveDailyData(event)" class="space-y-3">
+
+        <!-- 1. Calories & Protein Target -->
+        <div class="beast-card rounded-xl p-3.5 space-y-2.5 border border-slate-800">
+          <div class="flex justify-between items-center">
+            <label class="text-xs font-black text-white uppercase flex items-center gap-1.5 font-mono">
+              <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>1. FUEL & PROTEIN</span>
+            </label>
+            <span class="text-[9px] font-mono text-neon font-bold">TARGET: ~2,000 KCAL | 125G PRO</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <span class="text-[9px] font-mono text-slate-400 block mb-1">CALORIES (KCAL)</span>
+              <input type="number" id="input-calories" placeholder="2000" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-neon font-mono font-black focus:border-neon outline-none">
+            </div>
+            <div>
+              <span class="text-[9px] font-mono text-slate-400 block mb-1">PROTEIN (GRAMS)</span>
+              <input type="number" id="input-protein" placeholder="125" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-neon font-mono font-black focus:border-neon outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Gym Session Check -->
+        <div class="beast-card rounded-xl p-3.5 flex items-center justify-between border border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="dumbbell" class="w-4 h-4 text-cyan-400"></i>
+            <div>
+              <p class="text-xs font-black text-white uppercase font-mono">2. GYM SESSION CRUSHED</p>
+              <p class="text-[9px] text-slate-400 font-mono">Heavy Progressive Overload / Rest on D7</p>
+            </div>
+          </div>
+          <input type="checkbox" id="input-workout" class="w-6 h-6 rounded accent-neon cursor-pointer">
+        </div>
+
+        <!-- 3. Steps & Water -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="beast-card rounded-xl p-3 border border-slate-800">
+            <label class="text-[10px] font-black uppercase text-white font-mono flex items-center gap-1 mb-1">
+              <i data-lucide="footprints" class="w-3 h-3 text-emerald-400"></i>
+              <span>3. STEPS (8K+)</span>
+            </label>
+            <input type="number" id="input-steps" placeholder="9000" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-sm text-emerald-400 font-mono font-black focus:border-neon outline-none">
+          </div>
+
+          <div class="beast-card rounded-xl p-3 border border-slate-800">
+            <label class="text-[10px] font-black uppercase text-white font-mono flex items-center gap-1 mb-1">
+              <i data-lucide="droplets" class="w-3 h-3 text-blue-400"></i>
+              <span>4. WATER (3.5L+)</span>
+            </label>
+            <input type="number" step="0.1" id="input-water" placeholder="3.5" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-sm text-blue-400 font-mono font-black focus:border-neon outline-none">
+          </div>
+        </div>
+
+        <!-- 4. Sleep & Weight -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="beast-card rounded-xl p-3 border border-slate-800">
+            <label class="text-[10px] font-black uppercase text-white font-mono flex items-center gap-1 mb-1">
+              <i data-lucide="moon" class="w-3 h-3 text-purple-400"></i>
+              <span>5. SLEEP (7H+)</span>
+            </label>
+            <input type="number" step="0.5" id="input-sleep" placeholder="7.5" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-sm text-purple-400 font-mono font-black focus:border-neon outline-none">
+          </div>
+
+          <div class="beast-card rounded-xl p-3 border border-slate-800">
+            <label class="text-[10px] font-black uppercase text-white font-mono flex items-center gap-1 mb-1">
+              <i data-lucide="scale" class="w-3 h-3 text-fuchsia-400"></i>
+              <span>FASTED WT (KG)</span>
+            </label>
+            <input type="number" step="0.1" id="input-weight" placeholder="80.0" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-sm text-fuchsia-400 font-mono font-black focus:border-neon outline-none">
+          </div>
+        </div>
+
+        <!-- Notes / PRs -->
+        <div class="beast-card rounded-xl p-3 border border-slate-800">
+          <label class="text-[10px] font-black uppercase text-white font-mono block mb-1">🔥 GYM PRs / ANABOLIC NOTES</label>
+          <input type="text" id="input-notes" placeholder="Bench 65kg x 8 reps, energy through the roof" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:border-neon outline-none font-mono">
+        </div>
+
+        <button type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-neon via-emerald-400 to-teal-400 font-black text-black text-sm tracking-wider uppercase active:scale-[0.98] transition-all shadow-lg shadow-neon/20 flex items-center justify-center gap-2">
+          <i data-lucide="check-circle" class="w-5 h-5 fill-black text-neon"></i>
+          <span>SAVE TODAY'S STATS</span>
+        </button>
+      </form>
+    </section>
+
+
+    <!-- ==================== TAB 3: WORKOUT SPLIT GUIDE ==================== -->
+    <section id="tab-workout" class="tab-content space-y-3.5 hidden">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-base font-black text-white tracking-wide uppercase font-mono">6-DAY PPL IRON PROTOCOL</h2>
+          <p class="text-[10px] text-slate-400 font-mono">TRAIN TO 1-2 REPS IN RESERVE (RIR)</p>
+        </div>
+        <select id="workout-day-select" onchange="renderWorkoutView()" class="bg-slate-900 border border-slate-800 text-xs text-neon font-black font-mono px-2.5 py-1.5 rounded-lg outline-none">
+          <option value="1">Day 1: Push A</option>
+          <option value="2">Day 2: Pull A</option>
+          <option value="3">Day 3: Legs A</option>
+          <option value="4">Day 4: Push B</option>
+          <option value="5">Day 5: Pull B</option>
+          <option value="6">Day 6: Legs B</option>
+          <option value="0">Day 7: Rest & Recover</option>
+        </select>
+      </div>
+
+      <!-- PRE-WORKOUT BEAST ELIXIR -->
+      <div class="beast-card rounded-xl p-3 border-l-4 border-amber-500 flex items-start gap-2.5">
+        <i data-lucide="zap" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+        <div class="text-[11px] text-slate-300 font-mono">
+          <strong class="text-amber-400 uppercase">PRE-WORKOUT PUMP FORMULA:</strong> 1-2 tsp black coffee + 250ml water + pinch of pink salt (30m before lifting) + 1 banana.
+        </div>
+      </div>
+
+      <!-- EXERCISE LIST -->
+      <div class="beast-card rounded-2xl p-4 space-y-3 border border-slate-800">
+        <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+          <h3 id="workout-session-name" class="text-xs font-black text-neon uppercase font-mono tracking-wider">
+            PUSH A (CHEST & DELTS)
+          </h3>
+          <span class="text-[9px] font-mono px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800">6 LIFTS</span>
+        </div>
+        
+        <div id="exercise-list" class="space-y-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==================== TAB 4: BIOMETRICS & RECOMP PROGRESS ==================== -->
+    <section id="tab-biometrics" class="tab-content space-y-3.5 hidden">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-base font-black text-white tracking-wide uppercase font-mono">WAIST & RECOMP ARMOR</h2>
+          <p class="text-[10px] text-slate-400 font-mono">TRACK LOVE HANDLES & WAIST SHRINKAGE</p>
+        </div>
+      </div>
+
+      <form id="bioForm" onsubmit="saveBiometrics(event)" class="beast-card rounded-2xl p-4 space-y-3 border border-slate-800">
+        <div>
+          <label class="text-[9px] font-black uppercase text-neon font-mono block mb-1">CHECK-IN MILESTONE</label>
+          <select id="bio-week" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white font-mono outline-none">
+            <option value="Baseline">Day 1 (Baseline - 80kg)</option>
+            <option value="Week 2">Week 2 (Day 14)</option>
+            <option value="Week 4">Week 4 (Day 28)</option>
+            <option value="Week 6">Week 6 (Day 42)</option>
+            <option value="Week 8">Week 8 (Day 56)</option>
+            <option value="Week 10">Week 10 (Day 70)</option>
+            <option value="Week 12">Week 12 (Day 84)</option>
+            <option value="Day 100">Day 100 (Final Recomp Peak)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[9px] font-mono text-slate-400 block mb-1">WAIST AT NAVEL (INCHES)</label>
+            <input type="number" step="0.1" id="bio-waist" placeholder="34.0" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-neon font-mono font-bold outline-none">
+          </div>
+          <div>
+            <label class="text-[9px] font-mono text-slate-400 block mb-1">LOVE HANDLES / HIPS (IN)</label>
+            <input type="number" step="0.1" id="bio-hips" placeholder="37.0" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-neon font-mono font-bold outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[9px] font-mono text-slate-400 block mb-1">CHEST (INCHES)</label>
+            <input type="number" step="0.1" id="bio-chest" placeholder="38.0" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white font-mono outline-none">
+          </div>
+          <div>
+            <label class="text-[9px] font-mono text-slate-400 block mb-1">ARMS (INCHES)</label>
+            <input type="number" step="0.1" id="bio-arms" placeholder="13.5" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white font-mono outline-none">
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 font-black text-xs uppercase tracking-wider text-white active:scale-95 transition-all shadow-md shadow-blue-500/20">
+          LOG TAPE MEASUREMENT
+        </button>
+      </form>
+
+      <!-- History Table -->
+      <div class="beast-card rounded-2xl p-3.5 border border-slate-800">
+        <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest font-mono mb-2">RECORDED RECOMP HISTORY</h3>
+        <div id="bio-history-list" class="space-y-2 text-xs">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM MOBILE NAVIGATION BAR -->
+  <nav class="fixed bottom-0 left-0 right-0 z-50 bg-[#06070a]/95 backdrop-blur-xl border-t border-slate-800/80 px-6 py-2.5">
+    <div class="max-w-md mx-auto flex justify-between items-center">
+      
+      <button onclick="switchTab('dashboard'); playClickSound();" id="nav-dashboard" class="flex flex-col items-center gap-1 text-slate-500 active-tab transition-all">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span class="text-[9px] font-mono font-bold tracking-tight uppercase">DASH</span>
+      </button>
+
+      <button onclick="switchTab('checkin'); playClickSound();" id="nav-checkin" class="flex flex-col items-center gap-1 text-slate-500 transition-all">
+        <i data-lucide="check-square" class="w-5 h-5"></i>
+        <span class="text-[9px] font-mono font-bold tracking-tight uppercase">CHECK-IN</span>
+      </button>
+
+      <button onclick="switchTab('workout'); playClickSound();" id="nav-workout" class="flex flex-col items-center gap-1 text-slate-500 transition-all">
+        <i data-lucide="dumbbell" class="w-5 h-5"></i>
+        <span class="text-[9px] font-mono font-bold tracking-tight uppercase">WORKOUT</span>
+      </button>
+
+      <button onclick="switchTab('biometrics'); playClickSound();" id="nav-biometrics" class="flex flex-col items-center gap-1 text-slate-500 transition-all">
+        <i data-lucide="activity" class="w-5 h-5"></i>
+        <span class="text-[9px] font-mono font-bold tracking-tight uppercase">ARMOR</span>
+      </button>
+
+    </div>
+  </nav>
+
+<script>
+  // Savage Motivational Quotes Pool
+  const MOTIVATION_QUOTES = [
+    ""DISCIPLINE WEIGHS OUNCES. REGRET WEIGHS TONS."",
+    ""THE IRON NEVER LIES TO YOU. 200 POUNDS IS ALWAYS 200 POUNDS."",
+    ""EAT FOR THE PHYSIQUE YOU WANT, NOT THE APPETITE YOU HAVE."",
+    ""SWEAT IS JUST FAT CRYING. KEEP MOVING."",
+    ""YOUR ONLY COMPETITION IS THE PERSON YOU WERE YESTERDAY."",
+    ""BE A BEAST OR BE AVERAGE. THERE IS NO MIDDLE GROUND."",
+    ""100 DAYS OF WAR. 100 DAYS TO A COMPLETELY NEW MAN.""
+  ];
+
+  // PPL Database
+  const PPL_SCHEDULE = {
+    1: { name: "PUSH A (CHEST & DELT DOMINATION)", exercises: [
+      { name: "Flat Barbell / DB Bench Press", sets: "3-4 sets x 6-8 reps (Heavy PR Focus)" },
+      { name: "Incline Dumbbell Press", sets: "3 sets x 8-10 reps (Upper Shelf)" },
+      { name: "Seated DB Overhead Press", sets: "3 sets x 8-10 reps (Boulder Shoulders)" },
+      { name: "Cable Chest Flyes / Pec Deck", sets: "3 sets x 12-15 reps (Full Squeeze)" },
+      { name: "Dumbbell Lateral Raises", sets: "4 sets x 12-15 reps (Side Delt Cap)" },
+      { name: "Cable Triceps Pushdowns", sets: "3 sets x 10-12 reps (Lockout Power)" }
+    ]},
+    2: { name: "PULL A (LAT WIDTH & V-TAPER)", exercises: [
+      { name: "Lat Pulldowns or Bodyweight Pull-ups", sets: "4 sets x 6-10 reps (Wide Wing Span)" },
+      { name: "Bent-Over Barbell Rows", sets: "3-4 sets x 8-10 reps (Back Thickness)" },
+      { name: "Seated Close-Grip Cable Rows", sets: "3 sets x 10-12 reps (Rhomboids)" },
+      { name: "Face Pulls (High Cable)", sets: "3 sets x 12-15 reps (Rear Delt Armor)" },
+      { name: "Incline DB Bicep Curls", sets: "3 sets x 10-12 reps (Full Stretch)" },
+      { name: "Hammer Curls", sets: "3 sets x 10-12 reps (Forearm Density)" }
+    ]},
+    3: { name: "LEGS A (QUAD POWER & CORE BRACE)", exercises: [
+      { name: "Barbell Back Squats / Hack Squats", sets: "3-4 sets x 6-8 reps (Heavy Foundation)" },
+      { name: "Leg Press (Quad Stance)", sets: "3 sets x 10-12 reps (High Volume)" },
+      { name: "Romanian Deadlifts (DB)", sets: "3 sets x 8-10 reps (Hamstring Stretch)" },
+      { name: "Leg Extensions", sets: "3 sets x 12-15 reps (Quad Teardrop Burn)" },
+      { name: "Standing Calf Raises", sets: "4 sets x 12-15 reps (Full Extension)" },
+      { name: "Pallof Press & Leg Raises", sets: "3 sets x 12-15 reps (Oblique Tightener)" }
+    ]},
+    4: { name: "PUSH B (SHOULDER CANNON & UPPER PECS)", exercises: [
+      { name: "Standing Overhead Barbell Press (OHP)", sets: "3-4 sets x 6-8 reps (Raw Power)" },
+      { name: "Incline DB Bench Press", sets: "3 sets x 8-10 reps (Upper Chest Focus)" },
+      { name: "Flat DB Press or Dips", sets: "3 sets x 8-12 reps (Chest Drive)" },
+      { name: "Cable Lateral Raises", sets: "4 sets x 12-15 reps (Constant Tension)" },
+      { name: "Overhead DB Tricep Extension", sets: "3 sets x 10-12 reps (Long Head Stretch)" },
+      { name: "Close-Grip Pushdowns", sets: "3 sets x 10-12 reps (Finisher)" }
+    ]},
+    5: { name: "PULL B (THICKNESS & BICEP PEAK)", exercises: [
+      { name: "T-Bar Rows or Heavy Single-Arm DB Rows", sets: "3-4 sets x 8-10 reps (Mid-Back Depth)" },
+      { name: "Neutral-Grip Lat Pulldowns", sets: "3 sets x 8-10 reps (Lower Lat Sweep)" },
+      { name: "Straight-Arm Cable Pulldowns", sets: "3 sets x 12-15 reps (Isolation)" },
+      { name: "Face Pulls with Ext. Rotation", sets: "3 sets x 12-15 reps (Posture/Delts)" },
+      { name: "Barbell / EZ-Bar Curls", sets: "3 sets x 8-10 reps (Heavy Peak)" },
+      { name: "Preacher Curls", sets: "3 sets x 10-12 reps (Strict Form)" }
+    ]},
+    6: { name: "LEGS B (POSTERIOR CHAIN & GLUTES)", exercises: [
+      { name: "Conventional / Romanian Deadlifts", sets: "3-4 sets x 6-8 reps (Posterior Monster)" },
+      { name: "Bulgarian Split Squats", sets: "3 sets x 10-12/leg (Unilateral Power)" },
+      { name: "Lying or Seated Hamstring Curls", sets: "3 sets x 10-12 reps (Hamstring Pump)" },
+      { name: "Wide-Stance Leg Press", sets: "3 sets x 10-12 reps (Glute/Adductor Drive)" },
+      { name: "Seated Calf Raises", sets: "4 sets x 15 reps (Soleus)" },
+      { name: "Side Planks & Ab Wheel Rollouts", sets: "3 sets x 45-60s (Core Armor)" }
+    ]},
+    0: { name: "ACTIVE RECOVERY & REST", exercises: [
+      { name: "10,000 Steps Walking (LISS)", sets: "Maintain fat burn & bloodflow" },
+      { name: "Full Body Dynamic Stretching", sets: "15-20 minutes mobility" },
+      { name: "Hydration & Electrolytes Focus", sets: "3.5 - 4.0 Liters clean water" }
+    ]}
+  };
+
+  // State Management with localStorage
+  let dailyLogs = JSON.parse(localStorage.getItem("iron_recomp_daily_logs") || "{}");
+  let biometrics = JSON.parse(localStorage.getItem("iron_recomp_biometrics") || "[]");
+  let chartInstance = null;
+  let timerInterval = null;
+  let audioCtx = null;
+
+  // Sound Synth for Gym Rat Click Haptics
+  function playClickSound() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.08);
+    } catch(e){}
+  }
+
+  function playBeastBuzzer() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.35);
+    } catch(e){}
+  }
+
+  // Timer function
+  function startTimer(seconds) {
+    playClickSound();
+    clearInterval(timerInterval);
+    let timeLeft = seconds;
+    const disp = document.getElementById("timer-display");
+    
+    function update() {
+      const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+      const s = (timeLeft % 60).toString().padStart(2, '0');
+      disp.textContent = `${m}:${s}`;
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        disp.textContent = "TIME UP! LIFT!";
+        playBeastBuzzer();
+      } else {
+        timeLeft--;
+      }
+    }
+    update();
+    timerInterval = setInterval(update, 1000);
+  }
+
+  function resetTimer() {
+    playClickSound();
+    clearInterval(timerInterval);
+    document.getElementById("timer-display").textContent = "02:00";
+  }
+
+  // Initialize App
+  document.addEventListener("DOMContentLoaded", () => {
+    lucide.createIcons();
+    initDaySelect();
+    updateDashboard();
+    renderWorkoutView();
+    renderBioHistory();
+    rotateQuote();
+  });
+
+  function rotateQuote() {
+    const q = MOTIVATION_QUOTES[Math.floor(Math.random() * MOTIVATION_QUOTES.length)];
+    document.getElementById("motivational-quote").textContent = q;
+  }
+
+  function initDaySelect() {
+    const sel = document.getElementById("input-day");
+    sel.innerHTML = "";
+    for (let i = 1; i <= 100; i++) {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = `${i}`;
+      sel.appendChild(opt);
+    }
+    loadDayData();
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+    document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+
+    document.querySelectorAll("nav button").forEach(b => {
+      b.classList.remove("active-tab");
+    });
+    const activeBtn = document.getElementById(`nav-${tabId}`);
+    activeBtn.classList.add("active-tab");
+
+    if (tabId === "dashboard") {
+      updateDashboard();
+      rotateQuote();
+    }
+    lucide.createIcons();
+  }
+
+  function loadDayData() {
+    const day = document.getElementById("input-day").value;
+    const data = dailyLogs[day] || {};
+    
+    document.getElementById("input-calories").value = data.calories || "";
+    document.getElementById("input-protein").value = data.protein || "";
+    document.getElementById("input-workout").checked = data.workout !== undefined ? data.workout : true;
+    document.getElementById("input-steps").value = data.steps || "";
+    document.getElementById("input-water").value = data.water || "";
+    document.getElementById("input-sleep").value = data.sleep || "";
+    document.getElementById("input-weight").value = data.weight || "";
+    document.getElementById("input-notes").value = data.notes || "";
+
+    const split = PPL_SCHEDULE[day % 7];
+    document.getElementById("checkin-workout-title").textContent = split.name;
+  }
+
+  function saveDailyData(e) {
+    e.preventDefault();
+    playBeastBuzzer();
+    const day = document.getElementById("input-day").value;
+    const calories = Number(document.getElementById("input-calories").value) || 0;
+    const protein = Number(document.getElementById("input-protein").value) || 0;
+    const workout = document.getElementById("input-workout").checked;
+    const steps = Number(document.getElementById("input-steps").value) || 0;
+    const water = Number(document.getElementById("input-water").value) || 0;
+    const sleep = Number(document.getElementById("input-sleep").value) || 0;
+    const weight = Number(document.getElementById("input-weight").value) || 0;
+    const notes = document.getElementById("input-notes").value;
+
+    // Calculate score (5 non-negotiables)
+    let score = 0;
+    if (calories >= 1800 && calories <= 2150 && protein >= 120) score += 0.2;
+    if (workout || (day % 7 === 0)) score += 0.2;
+    if (steps >= 8000) score += 0.2;
+    if (water >= 3.5) score += 0.2;
+    if (sleep >= 7.0) score += 0.2;
+
+    dailyLogs[day] = { calories, protein, workout, steps, water, sleep, weight, notes, score };
+    localStorage.setItem("iron_recomp_daily_logs", JSON.stringify(dailyLogs));
+
+    alert(`⚡ DAY ${day} SAVED! WAR SCORE: ${Math.round(score * 100)}% BEAST!`);
+    updateDashboard();
+  }
+
+  function updateDashboard() {
+    const daysLogged = Object.keys(dailyLogs).length;
+    const currentDay = daysLogged > 0 ? Math.max(...Object.keys(dailyLogs).map(Number)) : 1;
+    
+    document.getElementById("dash-current-day").textContent = `DAY ${currentDay}`;
+    document.getElementById("dash-progress-bar").style.width = `${Math.min(currentDay, 100)}%`;
+
+    if (currentDay <= 30) {
+      document.getElementById("dash-phase-badge").textContent = "PHASE 1: FOUNDATION";
+    } else if (currentDay <= 70) {
+      document.getElementById("dash-phase-badge").textContent = "PHASE 2: HYPERTROPHY";
+    } else {
+      document.getElementById("dash-phase-badge").textContent = "PHASE 3: PEAK RECOMP";
+    }
+
+    if (daysLogged > 0) {
+      const scores = Object.values(dailyLogs).map(d => d.score || 0);
+      const avgScore = (scores.reduce((a, b) => a + b, 0) / scores.length) * 100;
+      document.getElementById("dash-consistency").textContent = `${Math.round(avgScore)}%`;
+
+      if (avgScore >= 80) {
+        document.getElementById("dash-status-text").textContent = "SAVAGE STATUS 🔥";
+        document.getElementById("dash-status-text").className = "text-neon font-black";
+      } else {
+        document.getElementById("dash-status-text").textContent = "LOCK IN! NO SLACKING ⚠️";
+        document.getElementById("dash-status-text").className = "text-amber-400 font-black";
+      }
+
+      const workouts = Object.values(dailyLogs).filter(d => d.workout).length;
+      document.getElementById("dash-workouts").textContent = workouts;
+
+      const stepsArr = Object.values(dailyLogs).map(d => d.steps || 0).filter(s => s > 0);
+      const avgSteps = stepsArr.length > 0 ? stepsArr.reduce((a, b) => a + b, 0) / stepsArr.length : 0;
+      document.getElementById("dash-steps").textContent = Math.round(avgSteps).toLocaleString();
+
+      const weights = Object.values(dailyLogs).map(d => d.weight || 0).filter(w => w > 0);
+      if (weights.length > 0) {
+        document.getElementById("dash-weight").innerHTML = `${weights[weights.length - 1]} <span class="text-xs font-mono font-normal text-slate-400">KG</span>`;
+      }
+    }
+
+    renderChart();
+  }
+
+  function renderChart() {
+    const ctx = document.getElementById("consistencyChart");
+    if (!ctx) return;
+
+    const labels = [];
+    const scores = [];
+    for (let d = 1; d <= 7; d++) {
+      labels.push(`D${d}`);
+      scores.push(dailyLogs[d] ? Math.round(dailyLogs[d].score * 100) : 0);
+    }
+
+    if (chartInstance) chartInstance.destroy();
+
+    chartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'War Score %',
+          data: scores,
+          borderColor: '#ccff00',
+          backgroundColor: 'rgba(204, 255, 0, 0.12)',
+          fill: true,
+          tension: 0.3,
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointBackgroundColor: '#ccff00',
+          pointBorderColor: '#000000'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { min: 0, max: 100, ticks: { color: '#64748b', font: { size: 9, family: 'monospace' } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          x: { ticks: { color: '#64748b', font: { size: 9, family: 'monospace' } }, grid: { display: false } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  function renderWorkoutView() {
+    const selDay = document.getElementById("workout-day-select").value;
+    const split = PPL_SCHEDULE[selDay];
+    document.getElementById("workout-session-name").textContent = split.name;
+
+    const list = document.getElementById("exercise-list");
+    list.innerHTML = "";
+    split.exercises.forEach(ex => {
+      const item = document.createElement("div");
+      item.className = "flex items-center justify-between p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-neon transition-all";
+      item.innerHTML = `
+        <div>
+          <p class="font-black text-white font-mono text-xs uppercase">${ex.name}</p>
+          <p class="text-[10px] text-neon font-mono font-semibold">${ex.sets}</p>
+        </div>
+        <input type="checkbox" onchange="playClickSound()" class="w-5 h-5 accent-neon rounded cursor-pointer">
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  function saveBiometrics(e) {
+    e.preventDefault();
+    playBeastBuzzer();
+    const milestone = document.getElementById("bio-week").value;
+    const waist = document.getElementById("bio-waist").value;
+    const hips = document.getElementById("bio-hips").value;
+    const chest = document.getElementById("bio-chest").value;
+    const arms = document.getElementById("bio-arms").value;
+
+    biometrics.push({ milestone, waist, hips, chest, arms, date: new Date().toLocaleDateString() });
+    localStorage.setItem("iron_recomp_biometrics", JSON.stringify(biometrics));
+    alert("⚡ ARMOR STATS RECORDED!");
+    renderBioHistory();
+  }
+
+  function renderBioHistory() {
+    const list = document.getElementById("bio-history-list");
+    if (!list) return;
+    list.innerHTML = "";
+    if (biometrics.length === 0) {
+      list.innerHTML = `<p class="text-slate-500 font-mono text-[10px]">NO MEASUREMENTS LOGGED YET.</p>`;
+      return;
+    }
+    biometrics.forEach(b => {
+      const item = document.createElement("div");
+      item.className = "p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center";
+      item.innerHTML = `
+        <div>
+          <span class="font-black text-neon font-mono uppercase text-xs">${b.milestone}</span>
+          <p class="text-[10px] text-slate-400 font-mono">Waist: <strong class="text-white">${b.waist}"</strong> &bull; Hips: <strong class="text-white">${b.hips}"</strong> &bull; Arms: <strong class="text-white">${b.arms || '-'}</strong></p>
+        </div>
+        <span class="text-[9px] font-mono text-slate-500">${b.date}</span>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  function exportData() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ dailyLogs, biometrics }));
+    const dlAnchor = document.createElement('a');
+    dlAnchor.setAttribute("href", dataStr);
+    dlAnchor.setAttribute("download", "iron100_beast_backup.json");
+    dlAnchor.click();
+  }
+</script>
+</body>
+</html>
